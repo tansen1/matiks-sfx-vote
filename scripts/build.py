@@ -1,0 +1,48 @@
+"""Copy VOTE_VIDEOS into docs/videos under neutral hashed names and write docs/clips.js.
+
+The A/B mapping lives only in clips.js (and in each vote row), never in file names.
+Run:  python3 scripts/build.py
+"""
+import hashlib, json, re, shutil, subprocess
+from pathlib import Path
+
+SRC = Path.home() / "Documents/Matiks/sfx_vote/VOTE_VIDEOS"
+OUT = Path(__file__).resolve().parent.parent / "docs"
+VID = OUT / "videos"
+SECTIONS = {"01_matchmaking": "Matchmaking", "02_gameplay": "Gameplay",
+            "03_results": "Results", "04_ui_navigation": "UI & Navigation"}
+SALT = "matiks-sfx-vote-1"
+
+def tag(clip, ver):
+    return hashlib.sha1(f"{SALT}:{clip}:{ver}".encode()).hexdigest()[:10]
+
+def place(src, dst):
+    if src.suffix == ".mov":  # browser-safe copy: keep picture, AAC audio
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-c:v", "copy",
+                        "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(dst)], check=True)
+    else:
+        shutil.copy2(src, dst)
+
+def main():
+    if VID.exists(): shutil.rmtree(VID)
+    VID.mkdir(parents=True)
+    clips = []
+    for sec_dir, sec in SECTIONS.items():
+        files = sorted((SRC / sec_dir).glob("*__[AB].*"))
+        ids = sorted({re.match(r"(.+)__[AB]\.", f.name).group(1) for f in files})
+        for cid in ids:
+            entry = {"id": cid.split("_")[0], "title": cid.split("_", 1)[1].replace("_", " ").title(),
+                     "section": sec, "files": {}}
+            for ver in "AB":
+                src = next(f for f in files if f.name.startswith(f"{cid}__{ver}."))
+                name = f"{tag(cid, ver)}.mp4"
+                place(src, VID / name)
+                entry["files"][ver] = f"videos/{name}"
+            clips.append(entry)
+    order = {s: i for i, s in enumerate(SECTIONS.values())}
+    clips.sort(key=lambda c: (order[c["section"]], c["id"][0], int(re.sub(r"\D", "", c["id"]) or 0)))
+    (OUT / "clips.js").write_text("window.CLIPS = " + json.dumps(clips, indent=1) + ";\n")
+    print(len(clips), "clips,", len(list(VID.glob('*.mp4'))), "videos,",
+          sum(f.stat().st_size for f in VID.iterdir()) // 2**20, "MB")
+
+main()

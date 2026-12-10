@@ -1,0 +1,22 @@
+:root{--bg:#0f1012;--card:#191b1f;--line:#2a2d33;--text:#eceef1;--mute:#8b909a;--acc:#7c9cff;--ok:#4cd39a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 96px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:40px 0 12px}
+p.sub{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card.done{border-color:#2f6f57}
+.card h3{margin:0 0 12px;font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.tag{font-size:12px;color:var(--mute);font-weight:400}.saved{color:var(--ok);font-size:13px;font-weight:400}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.opt video{width:100%;max-height:420px;background:#000;border-radius:10px;object-fit:contain}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#22252b;color:var(--text);padding:10px 14px}
+button:hover{border-color:var(--acc)}button.sel{background:var(--acc);border-color:var(--acc);color:#0b1020;font-weight:600}
+.none{margin-top:10px;width:100%;color:var(--mute)}.none.sel{color:#0b1020}
+.login{max-width:420px;margin:12vh auto 0;text-align:center}
+.login input{width:100%;font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#111317;color:var(--text);margin:12px 0}
+.login button{width:100%;background:var(--acc);color:#0b1020;font-weight:600;border-color:var(--acc)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#14161aee;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;font-size:14px}
+.bar .track{flex:0 1 320px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar .fill{height:100%;background:var(--ok);width:0}
+.err{color:#ff7b7b;font-size:14px;min-height:1.2em}
+@media(max-width:560px){.pair{grid-template-columns:1fr}}
