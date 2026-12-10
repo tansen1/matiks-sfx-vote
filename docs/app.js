@@ -35,7 +35,7 @@ function login(msg = "") {
   const go = () => { const n = document.getElementById("n").value.trim();
     if (n.length < 2) return login("Please enter your name."); state.name = n; save(); list(); };
   document.getElementById("go").onclick = go;
-  const n = document.getElementById("n"); n.onkeydown = e => e.key === "Enter" && go(); n.focus();
+  const n = document.getElementById("n"); n.onkeydown = e => { if (e.key === "Enter") go(); }; n.focus();
 }
 
 function paint(id) {
