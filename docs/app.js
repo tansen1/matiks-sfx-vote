@@ -3,7 +3,7 @@ const LS = "matiks-sfx-vote";
 const state = JSON.parse(localStorage.getItem(LS) || "{}");   // {name, votes:{clip:{choice,shown_first,synced}}}
 state.votes ||= {};
 const save = () => localStorage.setItem(LS, JSON.stringify(state));
-const key = n => n.trim().toLowerCase().replace(/\s+/g, " ");
+const key = n => n.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "anon";  // valid Firebase key
 
 // Deterministic per-voter, per-clip order so refreshing never swaps A and B.
 function firstShown(name, clip) {
@@ -14,12 +14,10 @@ function firstShown(name, clip) {
 
 async function send(clip) {
   const v = state.votes[clip];
-  const r = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/votes?on_conflict=voter_key,clip`, {
-    method: "POST",
-    headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: `Bearer ${CONFIG.SUPABASE_ANON_KEY}`,
-      "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify({ voter: state.name.trim(), voter_key: key(state.name), clip,
-      choice: v.choice, shown_first: v.shown_first, updated_at: new Date().toISOString() }),
+  const r = await fetch(`${CONFIG.DATABASE_URL}/votes/${key(state.name)}/${clip}.json`, {
+    method: "PUT", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ voter: state.name.trim(), choice: v.choice, shown_first: v.shown_first,
+      updated_at: new Date().toISOString() }),
   });
   if (!r.ok) throw new Error(await r.text());
   v.synced = true; save();

@@ -1,0 +1,19 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "votes": {
+      "$voter": {
+        "$clip": {
+          ".write": "newData.exists()",
+          ".validate": "newData.hasChildren(['voter','choice','shown_first','updated_at'])",
+          "voter": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+          "choice": { ".validate": "newData.val() == 'A' || newData.val() == 'B' || newData.val() == 'none'" },
+          "shown_first": { ".validate": "newData.val() == 'A' || newData.val() == 'B'" },
+          "updated_at": { ".validate": "newData.isString()" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

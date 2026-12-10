@@ -1,6 +1,6 @@
-// Paste your Supabase values here (Project Settings -> API). The anon key is safe to publish:
-// row-level security lets it write votes but never read them.
+// Paste your Firebase Realtime Database URL here (Build -> Realtime Database -> Data tab, top of the page).
+// It looks like https://YOUR-PROJECT-default-rtdb.firebaseio.com  (no trailing slash).
+// No API key is needed: access is controlled by the rules in database.rules.json.
 window.CONFIG = {
-  SUPABASE_URL: "https://YOUR-PROJECT.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR-ANON-KEY",
+  DATABASE_URL: "https://YOUR-PROJECT-default-rtdb.firebaseio.com",
 };

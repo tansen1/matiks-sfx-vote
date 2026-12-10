@@ -1,20 +1,21 @@
 # Matiks SFX vote site
 
-Static site on GitHub Pages. Votes are written to a Supabase table.
-Voters enter a name, hear each clip's two versions as "1" and "2" (order randomised per person and fixed on refresh),
-and pick one or "no preference". Each pick is saved immediately and can be changed.
+Static site (GitHub Pages, served from `/docs`) that writes votes to a Firebase Realtime Database over its REST API.
+Voters enter a name, hear each clip's two versions as "1" and "2" (order randomised per person, fixed on refresh),
+and pick one or "no preference". Each pick saves immediately and can be changed.
 
 ## One-time setup
-1. supabase.com -> New project (free). Wait for it to finish.
-2. SQL Editor -> paste `supabase.sql` -> Run.
-3. Project Settings -> API: copy the Project URL and the `anon` public key into `docs/config.js`.
-4. Push to GitHub, then Settings -> Pages -> Deploy from branch `main`, folder `/docs`.
-5. Share `https://<you>.github.io/<repo>/`.
+1. console.firebase.google.com -> Add project (Analytics off is fine).
+2. Build -> Realtime Database -> Create database (any region, start in locked mode).
+3. Rules tab -> paste `database.rules.json` -> Publish. (Public can write votes, nobody can read or delete.)
+4. Data tab: copy the database URL at the top into `docs/config.js`.
+5. Push to GitHub, Settings -> Pages -> Deploy from branch `main`, folder `/docs`.
+6. Share `https://<you>.github.io/<repo>/`.
 
 ## Reading results
-Supabase dashboard -> Table Editor -> `votes` (export CSV) and the `tally` view (per-clip A/B counts).
-`choice` is the real version (A = yours, B = contrast); `shown_first` says which was labelled "1".
+Firebase console -> Realtime Database -> Data -> `votes` -> three dots -> Export JSON, then
+`python3 scripts/tally.py votes.json`. `choice` is the real version (A = yours, B = contrast).
 
 ## Rebuilding videos
 `python3 scripts/build.py` re-copies `~/Documents/Matiks/sfx_vote/VOTE_VIDEOS` into `docs/videos` under hashed names and rewrites `docs/clips.js`.
-The two `.mov` files (M1 A, R1 A) get an AAC-audio web copy; the picture is untouched.
+The two `.mov` files (M1 A, R1 A) get an AAC-audio web copy; picture untouched.
