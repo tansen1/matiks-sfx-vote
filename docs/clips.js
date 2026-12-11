@@ -67,9 +67,9 @@ window.CLIPS = [
   "title": "Sudoku",
   "section": "Gameplay",
   "files": {
-   "A": "videos/f969b6ff40.mp4",
-   "B": "videos/1d0ec32fe6.mp4"
-  }
+   "A": "videos/f969b6ff40.mp4"
+  },
+  "listen_only": true
  },
  {
   "id": "G8",

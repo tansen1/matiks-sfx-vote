@@ -14,7 +14,7 @@ SECTIONS = {"01_matchmaking": "Matchmaking", "02_gameplay": "Gameplay",
 SALT = "matiks-sfx-vote-1"
 EXCLUDE = {"G9", "R3", "U1", "U2", "U3", "U4", "U5", "U6"}
 SWAP = {"G2"}  # A and B source files exchanged for these clips
-LISTEN_ONLY = {"R2"}  # shown with version A only, no vote  # clips left off the site
+LISTEN_ONLY = {"R2", "G7"}  # shown with version A only, no vote  # clips left off the site
 
 
 def tag(clip, ver):
