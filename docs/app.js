@@ -54,23 +54,33 @@ function phone(src, extra = "") {
 }
 
 function commentBox(c) {
-  const v = state.votes[c.id];
+  const v = state.votes[c.id], sent = !!(v && v.comment && v.synced);
   return `<div class="cmt"><label for="cm">Comments <span>(optional)</span></label>
-    <textarea id="cm" maxlength="500" rows="3" placeholder="${c.listen_only ? "Thoughts on this one…" : "What worked or didn't? Which moments felt off?"}">${esc(v && v.comment || "")}</textarea></div>`;
+    <textarea id="cm" maxlength="500" rows="5" placeholder="${c.listen_only ? "Thoughts on this one…" : "What worked or didn't? Which moments felt off or too loud?"}">${esc(v && v.comment || "")}</textarea>
+    <div class="cmrow"><span class="cmst ${sent ? "ok" : ""}" id="cmst">${sent ? "✓ Comment sent" : ""}</span><span class="cnt" id="cnt2"></span>
+    <button class="send" id="send" disabled>Send comment</button></div></div>`;
 }
-let cmTimer;
+let flushComment = () => {};
 function wireComment(c) {
-  const ta = document.getElementById("cm"); if (!ta) return;
-  const commit = () => {
-    clearTimeout(cmTimer); const text = ta.value.trim(), cur = state.votes[c.id];
-    if (text === (cur && cur.comment || "")) return;
+  const ta = document.getElementById("cm"), btn = document.getElementById("send"), st = document.getElementById("cmst"), cnt = document.getElementById("cnt2");
+  const saved = () => (state.votes[c.id] && state.votes[c.id].comment) || "";
+  const sync = () => { const dirty = ta.value.trim() !== saved(); btn.disabled = !dirty; btn.textContent = saved() ? "Update comment" : "Send comment";
+    cnt.textContent = ta.value.length ? `${ta.value.length}/500` : ""; if (dirty) { st.textContent = ""; st.className = "cmst"; } };
+  const commit = async () => {
+    const text = ta.value.trim(); if (text === saved()) return;
+    const cur = state.votes[c.id];
     state.votes[c.id] = { ...(cur || { shown_first: firstShown(state.name, c.id) }), comment: text, synced: false }; save();
-    status(c, "saving…", ""); send(c.id).then(() => status(c, "✓ saved", "ok")).catch(() => status(c, "couldn't save — will retry", "err"));
+    btn.disabled = true; st.className = "cmst"; st.textContent = "Sending…";
+    try { await send(c.id); st.textContent = text ? "✓ Comment sent" : "✓ Comment removed"; st.className = "cmst ok"; status(c, "✓ saved", "ok"); }
+    catch (e) { console.error(e); st.textContent = "Couldn't send — tap again to retry"; st.className = "cmst err"; btn.disabled = false; }
   };
-  ta.addEventListener("input", () => { clearTimeout(cmTimer); cmTimer = setTimeout(commit, 900); });
-  ta.addEventListener("blur", commit);
+  flushComment = commit;
+  btn.onclick = commit; ta.addEventListener("input", sync);
+  ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) commit(); });
+  sync(); if (saved()) { st.textContent = "✓ Comment sent"; st.className = "cmst ok"; }
 }
 function show() {
+  flushComment(); flushComment = () => {};
   if (state.idx >= CLIPS.length) return done();
   const c = CLIPS[state.idx], last = state.idx === CLIPS.length - 1;
   let body;
@@ -131,7 +141,7 @@ async function vote(c, choice) {
   state.votes[c.id] = { ...(state.votes[c.id] || {}), choice, shown_first: firstShown(state.name, c.id), synced: false }; save(); refresh(c); status(c, "saving…", "");
   try { await send(c.id); status(c, "✓ saved", "ok"); } catch (e) { console.error(e); status(c, "couldn't save — will retry", "err"); }
 }
-function go(d) { const a = document.activeElement; if (a && a.id === "cm") a.blur(); state.idx = Math.max(0, state.idx + d); save(); show(); window.scrollTo(0, 0); }
+function go(d) { flushComment(); state.idx = Math.max(0, state.idx + d); save(); show(); window.scrollTo(0, 0); }
 
 function done() {
   const missing = VOTABLE.filter(c => !hasVote(c.id));
