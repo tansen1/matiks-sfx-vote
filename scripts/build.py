@@ -13,6 +13,7 @@ SECTIONS = {"01_matchmaking": "Matchmaking", "02_gameplay": "Gameplay",
             "03_results": "Results", "04_ui_navigation": "UI & Navigation"}
 SALT = "matiks-sfx-vote-1"
 EXCLUDE = {"G9", "G8", "R3", "U1", "U2", "U3", "U4", "U5", "U6"}
+LISTEN_SRC = {"R2": "B"}  # which source version a listen-only clip shows (default A)
 SWAP = {"G2"}  # A and B source files exchanged for these clips
 LISTEN_ONLY = {"R2", "G7"}  # shown with version A only, no vote  # clips left off the site
 
@@ -42,6 +43,7 @@ def main():
             if lo: entry["listen_only"] = True
             for ver in ("A" if lo else "AB"):
                 sv = {"A": "B", "B": "A"}[ver] if cid.split("_")[0] in SWAP else ver
+                if lo: sv = LISTEN_SRC.get(cid.split("_")[0], "A")
                 src = next(f for f in files if f.name.startswith(f"{cid}__{sv}."))
                 name = f"{tag(cid, ver)}.mp4"
                 place(src, VID / name)
