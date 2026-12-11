@@ -13,6 +13,7 @@ SECTIONS = {"01_matchmaking": "Matchmaking", "02_gameplay": "Gameplay",
             "03_results": "Results", "04_ui_navigation": "UI & Navigation"}
 SALT = "matiks-sfx-vote-1"
 EXCLUDE = {"G9", "R3", "U1", "U2", "U3", "U4", "U5", "U6"}
+SWAP = {"G2"}  # A and B source files exchanged for these clips
 LISTEN_ONLY = {"R2"}  # shown with version A only, no vote  # clips left off the site
 
 
@@ -40,7 +41,8 @@ def main():
             lo = cid.split("_")[0] in LISTEN_ONLY
             if lo: entry["listen_only"] = True
             for ver in ("A" if lo else "AB"):
-                src = next(f for f in files if f.name.startswith(f"{cid}__{ver}."))
+                sv = {"A": "B", "B": "A"}[ver] if cid.split("_")[0] in SWAP else ver
+                src = next(f for f in files if f.name.startswith(f"{cid}__{sv}."))
                 name = f"{tag(cid, ver)}.mp4"
                 place(src, VID / name)
                 entry["files"][ver] = f"videos/{name}"
