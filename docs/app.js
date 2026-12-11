@@ -15,7 +15,11 @@ function firstShown(name, clip) {   // stable per voter+clip so a refresh never 
   return (h >>> 0) % 2 ? "A" : "B";
 }
 
-async function send(clip) {
+const queue = {};   // one save at a time per clip, always sending the latest state, so writes can't land out of order
+function send(clip) {
+  return queue[clip] = (queue[clip] || Promise.resolve()).catch(() => {}).then(() => doSend(clip));
+}
+async function doSend(clip) {
   const v = state.votes[clip];
   const r = await fetch(`${CONFIG.DATABASE_URL}/votes/${key(state.name)}/${clip}.json`, {
     method: "PUT", headers: { "Content-Type": "application/json" },
