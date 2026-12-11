@@ -6,7 +6,8 @@ const save = () => localStorage.setItem(LS, JSON.stringify(state));
 const key = n => n.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "anon";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const VOTABLE = CLIPS.filter(c => !c.listen_only);
-const nVoted = () => VOTABLE.filter(c => state.votes[c.id]).length;
+const hasVote = id => !!(state.votes[id] && state.votes[id].choice);
+const nVoted = () => VOTABLE.filter(c => hasVote(c.id)).length;
 
 function firstShown(name, clip) {   // stable per voter+clip so a refresh never swaps A and B
   let h = 2166136261;
@@ -18,7 +19,8 @@ async function send(clip) {
   const v = state.votes[clip];
   const r = await fetch(`${CONFIG.DATABASE_URL}/votes/${key(state.name)}/${clip}.json`, {
     method: "PUT", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ voter: state.name.trim(), choice: v.choice, shown_first: v.shown_first, updated_at: new Date().toISOString() }),
+    body: JSON.stringify({ voter: state.name.trim(), choice: v.choice || (CLIPS.find(c => c.id === clip).listen_only ? "listen" : "pending"),
+      shown_first: v.shown_first, updated_at: new Date().toISOString(), ...(v.comment ? { comment: v.comment } : {}) }),
   });
   if (!r.ok) throw new Error(await r.text());
   v.synced = true; save();
@@ -39,7 +41,7 @@ function login(msg = "") {
 }
 
 function topBar() {
-  const dots = CLIPS.map((c, i) => `<span class="dot ${state.votes[c.id] ? "v" : c.listen_only ? "l" : ""} ${i === state.idx ? "cur" : ""}" data-i="${i}" title="${c.id}"></span>`).join("");
+  const dots = CLIPS.map((c, i) => `<span class="dot ${hasVote(c.id) ? "v" : c.listen_only ? "l" : ""} ${i === state.idx ? "cur" : ""}" data-i="${i}" title="${c.id}"></span>`).join("");
   return `<div class="top"><span>Voting as <b>${esc(state.name)}</b> · <a id="who">not you?</a></span><span>${nVoted()} / ${VOTABLE.length} voted</span></div><div class="dots">${dots}</div>`;
 }
 
@@ -47,6 +49,23 @@ function phone(src, extra = "") {
   return `<div class="phone ${extra}"><video src="${src}#t=0.05" playsinline preload="auto"></video><div class="play"><i></i></div><div class="prog"><div></div></div></div>`;
 }
 
+function commentBox(c) {
+  const v = state.votes[c.id];
+  return `<div class="cmt"><label for="cm">Comments <span>(optional)</span></label>
+    <textarea id="cm" maxlength="500" rows="3" placeholder="${c.listen_only ? "Thoughts on this one…" : "What worked or didn't? Which moments felt off?"}">${esc(v && v.comment || "")}</textarea></div>`;
+}
+let cmTimer;
+function wireComment(c) {
+  const ta = document.getElementById("cm"); if (!ta) return;
+  const commit = () => {
+    clearTimeout(cmTimer); const text = ta.value.trim(), cur = state.votes[c.id];
+    if (text === (cur && cur.comment || "")) return;
+    state.votes[c.id] = { ...(cur || { shown_first: firstShown(state.name, c.id) }), comment: text, synced: false }; save();
+    status(c, "saving…", ""); send(c.id).then(() => status(c, "✓ saved", "ok")).catch(() => status(c, "couldn't save — will retry", "err"));
+  };
+  ta.addEventListener("input", () => { clearTimeout(cmTimer); cmTimer = setTimeout(commit, 900); });
+  ta.addEventListener("blur", commit);
+}
 function show() {
   if (state.idx >= CLIPS.length) return done();
   const c = CLIPS[state.idx], last = state.idx === CLIPS.length - 1;
@@ -64,10 +83,11 @@ function show() {
   $app.innerHTML = `<div class="wrap">${topBar()}
     <div class="head"><div class="sec">${esc(c.section)} · clip ${state.idx + 1} of ${CLIPS.length}</div><h1>${esc(c.id)} · ${esc(c.title)}</h1>
     ${c.listen_only ? "" : "<p>Tap a screen to play. Pick the one that sounds better.</p>"}</div>${body}
+    ${commentBox(c)}
     <div class="nav"><button id="back" ${state.idx === 0 ? "disabled" : ""}>← Back</button>
       <span class="status ${v ? (v.synced ? "ok" : "") : ""}" id="st">${v ? (v.synced ? "✓ saved" : "saving…") : ""}</span>
       <button class="next" id="next">${last ? "Finish" : "Next →"}</button></div></div>`;
-  wire(c);
+  wire(c); wireComment(c);
 }
 
 function whoClick() { if (confirm("Switch user? Votes already sent stay saved.")) { delete state.name; state.votes = {}; state.idx = 0; save(); login(); } }
@@ -104,16 +124,16 @@ function refresh(c) {   // update in place so playback isn't interrupted
 }
 function status(c, text, cls) { if (CLIPS[state.idx] !== c) return; const st = document.getElementById("st"); if (st) { st.textContent = text; st.className = "status " + cls; } }
 async function vote(c, choice) {
-  state.votes[c.id] = { choice, shown_first: firstShown(state.name, c.id), synced: false }; save(); refresh(c); status(c, "saving…", "");
+  state.votes[c.id] = { ...(state.votes[c.id] || {}), choice, shown_first: firstShown(state.name, c.id), synced: false }; save(); refresh(c); status(c, "saving…", "");
   try { await send(c.id); status(c, "✓ saved", "ok"); } catch (e) { console.error(e); status(c, "couldn't save — will retry", "err"); }
 }
-function go(d) { state.idx = Math.max(0, state.idx + d); save(); show(); window.scrollTo(0, 0); }
+function go(d) { const a = document.activeElement; if (a && a.id === "cm") a.blur(); state.idx = Math.max(0, state.idx + d); save(); show(); window.scrollTo(0, 0); }
 
 function done() {
-  const missing = VOTABLE.filter(c => !state.votes[c.id]);
+  const missing = VOTABLE.filter(c => !hasVote(c.id));
   $app.innerHTML = `<div class="wrap">${topBar()}<div class="center"><h1>${missing.length ? "Almost there" : "All done — thank you!"}</h1>
     <p>${missing.length ? `${missing.length} clip${missing.length > 1 ? "s" : ""} still without a vote. Tap one to go back.` : "Your votes are saved. You can still change any of them."}</p>
-    <div class="list">${CLIPS.map((c, i) => `<span class="chip ${state.votes[c.id] ? "v" : ""}" data-i="${i}">${state.votes[c.id] ? "✓ " : ""}${esc(c.id)}</span>`).join("")}</div>
+    <div class="list">${CLIPS.map((c, i) => `<span class="chip ${hasVote(c.id) ? "v" : ""}" data-i="${i}">${hasVote(c.id) ? "✓ " : ""}${esc(c.id)}</span>`).join("")}</div>
     <button class="cta" id="back2">← Back to clips</button></div></div>`;
   document.querySelectorAll(".chip").forEach(x => x.onclick = () => { state.idx = +x.dataset.i; save(); show(); });
   document.getElementById("back2").onclick = () => { state.idx = CLIPS.length - 1; save(); show(); };
@@ -122,7 +142,7 @@ function done() {
 }
 
 document.addEventListener("keydown", e => {
-  if (!state.name || e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey) return;
+  if (!state.name || ["INPUT", "TEXTAREA"].includes(e.target.tagName) || e.metaKey || e.ctrlKey) return;
   const c = CLIPS[state.idx];
   if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1);
   else if (c && !c.listen_only && (e.key === "1" || e.key === "2")) { const f = firstShown(state.name, c.id); vote(c, e.key === "1" ? f : (f === "A" ? "B" : "A")); }
