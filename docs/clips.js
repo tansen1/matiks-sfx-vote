@@ -81,15 +81,6 @@ window.CLIPS = [
   }
  },
  {
-  "id": "G9",
-  "title": "Math Maze",
-  "section": "Gameplay",
-  "files": {
-   "A": "videos/aa7eec9e5d.mp4",
-   "B": "videos/da6ba68845.mp4"
-  }
- },
- {
   "id": "R1",
   "title": "Win",
   "section": "Results",

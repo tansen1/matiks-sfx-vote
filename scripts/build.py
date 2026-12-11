@@ -12,6 +12,8 @@ VID = OUT / "videos"
 SECTIONS = {"01_matchmaking": "Matchmaking", "02_gameplay": "Gameplay",
             "03_results": "Results", "04_ui_navigation": "UI & Navigation"}
 SALT = "matiks-sfx-vote-1"
+EXCLUDE = {"G9"}  # clips left off the site
+
 
 def tag(clip, ver):
     return hashlib.sha1(f"{SALT}:{clip}:{ver}".encode()).hexdigest()[:10]
@@ -31,6 +33,7 @@ def main():
         files = sorted((SRC / sec_dir).glob("*__[AB].*"))
         ids = sorted({re.match(r"(.+)__[AB]\.", f.name).group(1) for f in files})
         for cid in ids:
+            if cid.split("_")[0] in EXCLUDE: continue
             entry = {"id": cid.split("_")[0], "title": cid.split("_", 1)[1].replace("_", " ").title(),
                      "section": sec, "files": {}}
             for ver in "AB":
