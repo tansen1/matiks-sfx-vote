@@ -99,15 +99,6 @@ window.CLIPS = [
   }
  },
  {
-  "id": "R3",
-  "title": "Tie",
-  "section": "Results",
-  "files": {
-   "A": "videos/c319432295.mp4",
-   "B": "videos/a42d21992e.mp4"
-  }
- },
- {
   "id": "U1",
   "title": "Launch And Arena",
   "section": "UI & Navigation",

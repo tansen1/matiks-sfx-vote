@@ -12,7 +12,7 @@ VID = OUT / "videos"
 SECTIONS = {"01_matchmaking": "Matchmaking", "02_gameplay": "Gameplay",
             "03_results": "Results", "04_ui_navigation": "UI & Navigation"}
 SALT = "matiks-sfx-vote-1"
-EXCLUDE = {"G9"}  # clips left off the site
+EXCLUDE = {"G9", "R3"}  # clips left off the site
 
 
 def tag(clip, ver):
