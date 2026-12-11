@@ -94,62 +94,8 @@ window.CLIPS = [
   "title": "Loss",
   "section": "Results",
   "files": {
-   "A": "videos/e4f5cb2bb3.mp4",
-   "B": "videos/6b5ed6fa96.mp4"
-  }
- },
- {
-  "id": "U1",
-  "title": "Launch And Arena",
-  "section": "UI & Navigation",
-  "files": {
-   "A": "videos/1865be10b4.mp4",
-   "B": "videos/7b2d961fd0.mp4"
-  }
- },
- {
-  "id": "U2",
-  "title": "Rewards Progression",
-  "section": "UI & Navigation",
-  "files": {
-   "A": "videos/a2ef0b564e.mp4",
-   "B": "videos/0d561c94d1.mp4"
-  }
- },
- {
-  "id": "U3",
-  "title": "Feed Social",
-  "section": "UI & Navigation",
-  "files": {
-   "A": "videos/79fa4fc4b3.mp4",
-   "B": "videos/b019b0c7bb.mp4"
-  }
- },
- {
-  "id": "U4",
-  "title": "Messages Notifications",
-  "section": "UI & Navigation",
-  "files": {
-   "A": "videos/dda087fa10.mp4",
-   "B": "videos/896bb91a09.mp4"
-  }
- },
- {
-  "id": "U5",
-  "title": "Menu Profile",
-  "section": "UI & Navigation",
-  "files": {
-   "A": "videos/a159ab84b8.mp4",
-   "B": "videos/9a2aa988dc.mp4"
-  }
- },
- {
-  "id": "U6",
-  "title": "Modals States",
-  "section": "UI & Navigation",
-  "files": {
-   "A": "videos/f5573aae95.mp4",
-   "B": "videos/00e3a80bae.mp4"
-  }
+   "A": "videos/e4f5cb2bb3.mp4"
+  },
+  "listen_only": true
  }
 ];

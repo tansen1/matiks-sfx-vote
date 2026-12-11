@@ -12,7 +12,8 @@ VID = OUT / "videos"
 SECTIONS = {"01_matchmaking": "Matchmaking", "02_gameplay": "Gameplay",
             "03_results": "Results", "04_ui_navigation": "UI & Navigation"}
 SALT = "matiks-sfx-vote-1"
-EXCLUDE = {"G9", "R3"}  # clips left off the site
+EXCLUDE = {"G9", "R3", "U1", "U2", "U3", "U4", "U5", "U6"}
+LISTEN_ONLY = {"R2"}  # shown with version A only, no vote  # clips left off the site
 
 
 def tag(clip, ver):
@@ -36,7 +37,9 @@ def main():
             if cid.split("_")[0] in EXCLUDE: continue
             entry = {"id": cid.split("_")[0], "title": cid.split("_", 1)[1].replace("_", " ").title(),
                      "section": sec, "files": {}}
-            for ver in "AB":
+            lo = cid.split("_")[0] in LISTEN_ONLY
+            if lo: entry["listen_only"] = True
+            for ver in ("A" if lo else "AB"):
                 src = next(f for f in files if f.name.startswith(f"{cid}__{ver}."))
                 name = f"{tag(cid, ver)}.mp4"
                 place(src, VID / name)

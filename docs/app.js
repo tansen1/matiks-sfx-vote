@@ -38,14 +38,15 @@ function login(msg = "") {
   const n = document.getElementById("n"); n.onkeydown = e => { if (e.key === "Enter") go(); }; n.focus();
 }
 
+const VOTABLE = CLIPS.filter(c => !c.listen_only);
 function paint(id) {
-  const v = state.votes[id], card = document.getElementById("c-" + id); if (!card) return;
+  const v = state.votes[id], card = document.getElementById("c-" + id); if (!card || !card.querySelector(".saved")) return;
   card.classList.toggle("done", !!v);
   card.querySelectorAll("button[data-ch]").forEach(b => b.classList.toggle("sel", v && b.dataset.ch === v.choice));
   card.querySelector(".saved").textContent = v ? (v.synced ? "✓ saved" : "saving…") : "";
-  const n = CLIPS.filter(c => state.votes[c.id]).length;
-  document.getElementById("cnt").textContent = `${n} / ${CLIPS.length} voted`;
-  document.getElementById("fill").style.width = (100 * n / CLIPS.length) + "%";
+  const n = VOTABLE.filter(c => state.votes[c.id]).length;
+  document.getElementById("cnt").textContent = `${n} / ${VOTABLE.length} voted`;
+  document.getElementById("fill").style.width = (100 * n / VOTABLE.length) + "%";
 }
 
 function list() {
@@ -55,6 +56,8 @@ function list() {
   let sec = "";
   for (const c of CLIPS) {
     if (c.section !== sec) { sec = c.section; html += `<h2>${sec}</h2>`; }
+    if (c.listen_only) { html += `<div class="card" id="c-${c.id}"><h3><span>${c.id} · ${c.title}</span><span class="tag">listen only, no vote</span></h3>
+      <div class="pair"><div class="opt"><video src="${c.files.A}" controls playsinline preload="metadata"></video></div></div></div>`; continue; }
     const first = firstShown(state.name, c.id), second = first === "A" ? "B" : "A";
     html += `<div class="card" id="c-${c.id}" data-first="${first}">
       <h3><span>${c.id} · ${c.title}</span><span class="saved"></span></h3><div class="pair">` +
@@ -72,7 +75,7 @@ function list() {
     try { await send(id); } catch (err) { console.error(err); }
     paint(id);
   };
-  CLIPS.forEach(c => paint(c.id)); flush();
+  VOTABLE.forEach(c => paint(c.id)); flush();
 }
 
 state.name ? list() : login();
