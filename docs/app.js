@@ -71,7 +71,7 @@ function wireComment(c) {
     const cur = state.votes[c.id];
     state.votes[c.id] = { ...(cur || { shown_first: firstShown(state.name, c.id) }), comment: text, synced: false }; save();
     btn.disabled = true; st.className = "cmst"; st.textContent = "Sending…";
-    try { await send(c.id); st.textContent = text ? "✓ Comment sent" : "✓ Comment removed"; st.className = "cmst ok"; status(c, "✓ saved", "ok"); }
+    try { await send(c.id); sync(); st.textContent = text ? "✓ Comment sent" : "✓ Comment removed"; st.className = "cmst ok"; status(c, "✓ saved", "ok"); }
     catch (e) { console.error(e); st.textContent = "Couldn't send — tap again to retry"; st.className = "cmst err"; btn.disabled = false; }
   };
   flushComment = commit;
