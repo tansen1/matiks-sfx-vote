@@ -27,15 +27,6 @@ window.CLIPS = [
   }
  },
  {
-  "id": "G3",
-  "title": "Flash Anzan",
-  "section": "Gameplay",
-  "files": {
-   "A": "videos/99b07cf8c9.mp4",
-   "B": "videos/02e1d01326.mp4"
-  }
- },
- {
   "id": "G4",
   "title": "Ability",
   "section": "Gameplay",
