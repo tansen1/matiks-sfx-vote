@@ -72,15 +72,6 @@ window.CLIPS = [
   "listen_only": true
  },
  {
-  "id": "G8",
-  "title": "Kenken",
-  "section": "Gameplay",
-  "files": {
-   "A": "videos/de547ea104.mp4",
-   "B": "videos/46104ff80e.mp4"
-  }
- },
- {
   "id": "R1",
   "title": "Win",
   "section": "Results",

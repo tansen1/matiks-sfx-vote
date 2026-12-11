@@ -12,7 +12,7 @@ VID = OUT / "videos"
 SECTIONS = {"01_matchmaking": "Matchmaking", "02_gameplay": "Gameplay",
             "03_results": "Results", "04_ui_navigation": "UI & Navigation"}
 SALT = "matiks-sfx-vote-1"
-EXCLUDE = {"G9", "R3", "U1", "U2", "U3", "U4", "U5", "U6"}
+EXCLUDE = {"G9", "G8", "R3", "U1", "U2", "U3", "U4", "U5", "U6"}
 SWAP = {"G2"}  # A and B source files exchanged for these clips
 LISTEN_ONLY = {"R2", "G7"}  # shown with version A only, no vote  # clips left off the site
 
